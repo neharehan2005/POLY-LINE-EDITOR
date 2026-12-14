@@ -1,156 +1,335 @@
-// Member 3: Save / Load for the Polyline Editor.
-// Load this AFTER script.js in index.html.
-(() => {
-  const API = 'http://localhost:5000/api/drawings'; // check against server.js
-  const TOKEN_KEY = 'polyline_token';               // same key as auth.js
 
-  // ----- Connection to script.js -----
-  // Includes the line still being drawn; sends only x and y
-  const getDrawingData = () => ({
-    points: [...polylines, currentPolyline]
-      .filter((line) => line.length > 0)
-      .map((line) => line.map(({ x, y }) => ({ x, y }))),
-    color: lineColor,
-    thickness: lineWidth,
-    pointColor,
-    pointRadius,
-  });
+(function () {
+  "use strict";
 
-  function setDrawingData(drawing) {
-    polylines = (drawing.points || []).map((line) => line.map(({ x, y }) => ({ x, y })));
-    currentPolyline = [];
-    selectedPoint = hoveredPoint = mousePos = null;
-    undoStack = []; // so Undo cannot bring back the previous drawing
-    redoStack = [];
+  const API = "/drawings";
+  let currentId = null;
 
-    lineColor = drawing.color ?? lineColor;
-    lineWidth = drawing.thickness ?? lineWidth;
-    pointColor = drawing.pointColor ?? pointColor;
-    pointRadius = drawing.pointRadius ?? pointRadius;
-    document.getElementById('lineColor').value = lineColor;
-    document.getElementById('lineWidth').value = lineWidth;
-    document.getElementById('pointColor').value = pointColor;
-    document.getElementById('pointRadius').value = pointRadius;
-
-    setMode('draw');
-    redraw();
-  }
-
-  // Protected page: no token means go to login
-  if (!localStorage.getItem(TOKEN_KEY)) {
-    location.href = 'login.html';
+  if (!window.Auth || !Auth.isLoggedIn()) {
+    window.location.href = "login.html";
     return;
   }
 
-  // Build the toolbar above the editor
-  const bar = document.createElement('div');
-  bar.className = 'drawing-bar';
-  bar.innerHTML = `
-    <input type="text" id="drawingTitle" placeholder="Drawing title" maxlength="100">
-    <button type="button" id="saveBtn">Save</button>
-    <button type="button" id="newBtn">New</button>
-    <select id="drawingList"></select>
-    <button type="button" id="loadBtn">Load</button>
-    <p id="apiMessage" role="status"></p>`;
-  document.querySelector('.editor-container h1').after(bar);
+  async function request(path, options = {}) {
+    const response = await Auth.authFetch(API + path, options);
+    const text = await response.text();
 
-  resizeCanvas(); // the toolbar moves the canvas, so measure it again
+    let data = {};
 
-  const $ = (id) => document.getElementById(id);
-  let currentId = null; // null = not saved yet
-
-  function showMessage(text, isError = false) {
-    $('apiMessage').textContent = text;
-    $('apiMessage').style.color = isError ? '#c62828' : '#2e7d32';
-  }
-
-  async function request(path = '', options = {}) {
-    let res;
     try {
-      res = await fetch(API + path, {
-        ...options,
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${localStorage.getItem(TOKEN_KEY)}`,
-        },
-      });
+      data = text ? JSON.parse(text) : {};
     } catch {
-      throw new Error('Cannot reach the server. Is it running, with CORS enabled?');
+      throw new Error("Invalid server response");
     }
 
-    if (res.status === 401) {
-      localStorage.removeItem(TOKEN_KEY);
-      location.href = 'login.html';
-      throw new Error('Session expired. Log in again.');
+    if (!response.ok) {
+      throw new Error(data.message || "Request failed");
     }
 
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok) throw new Error(data.message || `Request failed (${res.status})`);
     return data;
   }
 
+  function getDrawingData() {
+    const allLines = [...polylines, currentPolyline];
+
+    return {
+      points: allLines
+        .filter(line => line && line.length > 0)
+        .map(line => line.map(point => ({
+          x: Number(point.x),
+          y: Number(point.y)
+        }))),
+      color: lineColor,
+      thickness: lineWidth,
+      pointColor: pointColor,
+      pointRadius: pointRadius
+    };
+  }
+
+  function setDrawingData(drawing) {
+    polylines = (drawing.points || []).map(line =>
+      line.map(point => ({
+        x: point.x,
+        y: point.y
+      }))
+    );
+
+    currentPolyline = [];
+    selectedPoint = null;
+
+    lineColor = drawing.color || "#333333";
+    lineWidth = drawing.thickness || 2;
+    pointColor = drawing.pointColor || "#000000";
+    pointRadius = drawing.pointRadius || 4;
+
+    document.getElementById("lineColor").value = lineColor;
+    document.getElementById("lineWidth").value = lineWidth;
+    document.getElementById("pointColor").value = pointColor;
+    document.getElementById("pointRadius").value = pointRadius;
+
+    if (typeof saveState === "function") saveState();
+
+    redraw();
+  }
+
+  function setStatus(message) {
+    document.getElementById("drawingStatus").textContent = message;
+  }
+
   async function refreshList() {
-    const data = await request();
-    const drawings = Array.isArray(data) ? data : data.drawings || [];
-    const list = $('drawingList');
-    list.replaceChildren(new Option('Select a drawing', ''));
-    drawings.forEach((d) => list.add(new Option(d.title, d._id)));
-    list.value = currentId || '';
-  }
+    const select = document.getElementById("drawingList");
 
-  async function save() {
-    const title = $('drawingTitle').value.trim();
-    if (!title) return showMessage('Enter a title before saving.', true);
-
-    $('saveBtn').disabled = true; // stops double saves
     try {
-      const data = await request(currentId ? `/${currentId}` : '', {
-        method: currentId ? 'PUT' : 'POST',
-        body: JSON.stringify({ title, ...getDrawingData() }),
+      const data = await request("");
+
+      select.innerHTML =
+        '<option value="">Select a drawing</option>';
+
+      (data.drawings || []).forEach(drawing => {
+        const option = document.createElement("option");
+
+        option.value = drawing._id;
+        option.textContent = drawing.title;
+
+        select.appendChild(option);
       });
-      currentId = (data.drawing || data)._id || currentId;
-      showMessage('Drawing saved.');
-      await refreshList();
-    } catch (err) {
-      showMessage(err.message, true);
-    } finally {
-      $('saveBtn').disabled = false;
+
+      if (currentId) {
+        select.value = currentId;
+      }
+
+    } catch (error) {
+      setStatus(error.message);
     }
   }
 
-  async function load(id) {
-    if (!id) return showMessage('Select a drawing to load.', true);
+  // SAVE DRAWING WITH DUPLICATE NAME PREVENTION
+  async function saveDrawing() {
+    const titleInput = document.getElementById("drawingTitle");
+    const title = titleInput.value.trim();
+
+    if (!title) {
+      alert("Please enter a drawing title.");
+      titleInput.focus();
+      return;
+    }
+
+    const drawingData = getDrawingData();
+
+    if (!drawingData.points.length) {
+      alert("Please draw something before saving.");
+      return;
+    }
+
     try {
-      const data = await request(`/${id}`);
-      const drawing = data.drawing || data;
-      setDrawingData(drawing);
-      currentId = drawing._id;
-      $('drawingTitle').value = drawing.title;
-      $('drawingList').value = currentId;
-      showMessage('Drawing loaded.');
-    } catch (err) {
-      showMessage(err.message, true);
+      // Get all existing drawings
+      const existingData = await request("");
+      const drawings = existingData.drawings || [];
+
+      // Normalize names for comparison
+      const normalizeName = name =>
+        name.trim().replace(/\s+/g, " ").toLowerCase();
+
+      // Check whether another drawing has the same name
+      const duplicate = drawings.find(drawing =>
+        normalizeName(drawing.title) === normalizeName(title) &&
+        drawing._id !== currentId
+      );
+
+      if (duplicate) {
+        alert(
+          "A drawing with this name already exists. Please choose another name."
+        );
+
+        titleInput.focus();
+        return;
+      }
+
+      // Save new drawing or update existing drawing
+      const data = await request(
+        currentId ? "/" + currentId : "",
+        {
+          method: currentId ? "PUT" : "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            title,
+            ...drawingData
+          })
+        }
+      );
+
+      currentId = data.drawing._id;
+
+      setStatus("Drawing saved successfully!");
+
+      await refreshList();
+
+    } catch (error) {
+      setStatus(error.message);
+      alert(error.message);
     }
   }
 
-  $('saveBtn').addEventListener('click', save);
-  $('loadBtn').addEventListener('click', () => load($('drawingList').value));
-  $('newBtn').addEventListener('click', () => {
+  // OPEN DRAWING
+  async function openDrawing() {
+    const id = document.getElementById("drawingList").value;
+
+    if (!id) {
+      alert("Please select a drawing to open.");
+      return;
+    }
+
+    try {
+      const data = await request("/" + id);
+
+      setDrawingData(data.drawing);
+
+      currentId = data.drawing._id;
+
+      document.getElementById("drawingTitle").value =
+        data.drawing.title;
+
+      setStatus("Drawing opened successfully!");
+
+    } catch (error) {
+      alert(error.message);
+    }
+  }
+
+  // DELETE DRAWING
+  async function deleteDrawing() {
+    const id = document.getElementById("drawingList").value;
+
+    if (!id) {
+      alert("Please select a drawing to delete.");
+      return;
+    }
+
+    const confirmed = confirm(
+      "Are you sure you want to permanently delete this drawing?"
+    );
+
+    if (!confirmed) return;
+
+    try {
+      await request("/" + id, {
+        method: "DELETE"
+      });
+
+      if (currentId === id) {
+        currentId = null;
+
+        document.getElementById("drawingTitle").value = "";
+
+        polylines = [];
+        currentPolyline = [];
+        selectedPoint = null;
+
+        redraw();
+      }
+
+      setStatus("Drawing deleted successfully!");
+
+      await refreshList();
+
+    } catch (error) {
+      alert(error.message);
+    }
+  }
+
+  // NEW DRAWING
+  function newDrawing() {
     currentId = null;
-    $('drawingTitle').value = '';
-    $('drawingList').value = '';
-    setDrawingData({ points: [] });
-    showMessage('');
-  });
 
-  // Stop typing here from triggering editor shortcuts (e.g. "q" quits the app)
-  ['drawingTitle', 'drawingList'].forEach((id) =>
-    $(id).addEventListener('keydown', (e) => e.stopPropagation())
-  );
+    document.getElementById("drawingTitle").value = "";
+    document.getElementById("drawingList").value = "";
 
-  // Lets My Drawings (Member 5) open one with index.html?id=DRAWING_ID
-  const startId = new URLSearchParams(location.search).get('id');
-  refreshList()
-    .then(() => startId && load(startId))
-    .catch((err) => showMessage(err.message, true));
+    polylines = [];
+    currentPolyline = [];
+    selectedPoint = null;
+
+    redraw();
+
+    setStatus("New drawing");
+  }
+
+  // CREATE TOOLBAR
+  function createToolbar() {
+    const toolbar = document.createElement("div");
+
+    toolbar.id = "drawingToolbar";
+    toolbar.className = "drawing-bar";
+
+    toolbar.innerHTML = `
+      <input
+        id="drawingTitle"
+        type="text"
+        placeholder="Drawing title"
+      >
+
+      <button
+        id="saveDrawingBtn"
+        class="mode-btn primary">
+        Save Drawing
+      </button>
+
+      <button
+        id="newDrawingBtn"
+        class="mode-btn">
+        New Drawing
+      </button>
+
+      <select id="drawingList">
+        <option value="">Select a drawing</option>
+      </select>
+
+      <button
+        id="openDrawingBtn"
+        class="mode-btn">
+        Open Drawing
+      </button>
+
+      <button
+        id="deleteDrawingBtn"
+        class="mode-btn danger">
+        Delete Drawing
+      </button>
+
+      <span id="drawingStatus">
+        Ready
+      </span>
+    `;
+
+    const topBar = document.querySelector(".top-bar");
+
+    if (topBar) {
+      topBar.insertAdjacentElement("afterend", toolbar);
+    } else {
+      document.querySelector(".editor-container")
+        .appendChild(toolbar);
+    }
+
+    document.getElementById("saveDrawingBtn")
+      .addEventListener("click", saveDrawing);
+
+    document.getElementById("newDrawingBtn")
+      .addEventListener("click", newDrawing);
+
+    document.getElementById("openDrawingBtn")
+      .addEventListener("click", openDrawing);
+
+    document.getElementById("deleteDrawingBtn")
+      .addEventListener("click", deleteDrawing);
+  }
+
+  // INITIALIZE
+  async function initialize() {
+    createToolbar();
+    await refreshList();
+  }
+
+  initialize();
+
 })();

@@ -289,3 +289,36 @@ button:focus {
   font-size: 13px;
   font-weight: 500;
 }
+
+
+/* Drawing toolbar styling */
+
+.drawing-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.drawing-bar button {
+  font-family: 'Inter', system-ui, sans-serif;
+}
+
+.drawing-bar .mode-btn.primary {
+  background: linear-gradient(135deg, #10b981, #059669);
+  color: white;
+  border: none;
+}
+
+.drawing-bar .mode-btn.danger {
+  background: #fff1f2;
+  color: #e11d48;
+  border: 1px solid #ffe4e6;
+}
+
+#drawingStatus {
+  font-size: 12px;
+  color: #64748b;
+  font-weight: 500;
+}

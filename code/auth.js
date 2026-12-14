@@ -1,8 +1,11 @@
 (function () {
   "use strict";
 
-  // Change this one line when the backend is deployed (Member 6).
-  const API_BASE = "http://localhost:5000/api";
+const API_BASE =
+    location.protocol === "file:" ||
+    (["localhost", "127.0.0.1"].includes(location.hostname) && location.port !== "5000")
+      ? "http://localhost:5000/api"
+      : "/api";
 
   const TOKEN_KEY = "polyline_token";
   const USER_KEY = "polyline_user";

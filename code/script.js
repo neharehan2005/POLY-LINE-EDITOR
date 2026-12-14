@@ -20,6 +20,9 @@ let redoStack = [];
 const MAX_POLYLINES = 100; 
 
 document.addEventListener("keydown", (e) => {
+  // Title box / dropdown mein type karte waqt shortcuts (B, M, D, R, Q) na chalen
+  if (e.target.matches("input[type='text'], textarea, select")) return;
+
   const key = e.key.toLowerCase();
 
   if (e.ctrlKey && key === "z") {
@@ -304,6 +307,7 @@ function setMode(newMode) {
 document.querySelectorAll(".mode-btn").forEach((btn) => {
   btn.addEventListener("click", () => {
     const btnMode = btn.getAttribute("data-mode");
+    if (!btnMode) return; 
     if (btnMode === "refresh") {
       refreshCanvas();
     } else {
@@ -378,12 +382,55 @@ function clearCanvas() {
   updateStatus("Canvas cleared", "red");
 }
 
-function exportPNG() {
+function getExportName() {
+  const title = document.getElementById("drawingTitle")?.value || "";
+  return title.replace(/[^\w\- ]+/g, "").trim() || "canvas";
+}
+
+function downloadFile(href, filename) {
   const link = document.createElement("a");
-  link.download = "canvas.png";
-  link.href = canvas.toDataURL("image/png");
+  link.download = filename;
+  link.href = href;
   link.click();
+}
+
+function exportPNG() {
+  if (polylines.length === 0 && currentPolyline.length === 0) {
+    updateStatus("Nothing to export", "red");
+    return;
+  }
+  // Safed background ke saath (warna PNG transparent aata hai)
+  const temp = document.createElement("canvas");
+  temp.width = canvas.width;
+  temp.height = canvas.height;
+  const t = temp.getContext("2d");
+  t.fillStyle = "#ffffff";
+  t.fillRect(0, 0, temp.width, temp.height);
+  t.drawImage(canvas, 0, 0);
+  downloadFile(temp.toDataURL("image/png"), getExportName() + ".png");
   updateStatus("Exported as PNG", "#0369a1");
+}
+
+function exportSVG() {
+  const lines = [...polylines, currentPolyline].filter((l) => l.length > 0);
+  if (lines.length === 0) {
+    updateStatus("Nothing to export", "red");
+    return;
+  }
+  const w = canvas.width, h = canvas.height;
+  let body = "";
+  lines.forEach((line) => {
+    const pts = line.map((p) => `${p.x},${p.y}`).join(" ");
+    body += `<polyline points="${pts}" fill="none" stroke="${lineColor}" stroke-width="${lineWidth}" stroke-linejoin="round" stroke-linecap="round"/>`;
+    line.forEach((p) => {
+      body += `<circle cx="${p.x}" cy="${p.y}" r="${pointRadius}" fill="${pointColor}"/>`;
+    });
+  });
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><rect width="100%" height="100%" fill="#ffffff"/>${body}</svg>`;
+  const url = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml" }));
+  downloadFile(url, getExportName() + ".svg");
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  updateStatus("Exported as SVG", "#0369a1");
 }
 
 function resizeCanvas() {
@@ -399,3 +446,4 @@ document.getElementById("btnUndo")?.addEventListener("click", undo);
 document.getElementById("btnRedo")?.addEventListener("click", redo);
 document.getElementById("btnClear")?.addEventListener("click", clearCanvas);
 document.getElementById("btnExportPNG")?.addEventListener("click", exportPNG);
+document.getElementById("btnExportSVG")?.addEventListener("click", exportSVG);

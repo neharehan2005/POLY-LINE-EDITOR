@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Log In · Polyline Editor</title>
+  <link rel="stylesheet" href="auth.css">
+</head>
+<body class="auth-body">
+  <main class="auth-card">
+    <h1>Welcome back</h1>
+    <p class="subtitle">Log in to open your Polyline Editor drawings.</p>
+
+    <form id="loginForm" novalidate>
+      <div class="field">
+        <label for="email">Email</label>
+        <input type="email" id="email" name="email" autocomplete="email" placeholder="you@example.com" aria-describedby="email-error">
+        <span class="field-error" id="email-error" role="alert"></span>
+      </div>
+
+      <div class="field">
+        <label for="password">Password</label>
+        <div class="pw-wrap">
+          <input type="password" id="password" name="password" autocomplete="current-password" placeholder="Your password" aria-describedby="password-error">
+          <button type="button" class="toggle-pw" aria-label="Show password">Show</button>
+        </div>
+        <span class="field-error" id="password-error" role="alert"></span>
+      </div>
+
+      <div class="form-message" role="alert" aria-live="polite"></div>
+      <button type="submit" class="submit-btn">Log In</button>
+    </form>
+
+    <p class="switch-link">Don't have an account? <a href="signup.html">Sign up</a></p>
+  </main>
+  <script src="auth.js"></script>
+</body>
+</html>

@@ -1,0 +1,105 @@
+/* auth.css (Member 4) - matches the editor's look: soft gradient, rounded cards */
+* { box-sizing: border-box; }
+
+.auth-body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  background: radial-gradient(circle at top, #eef2ff, #f8fafc);
+  color: #0f172a;
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 400px;
+  background: rgba(255, 255, 255, 0.95);
+  border: 1px solid rgba(226, 232, 240, 0.7);
+  border-radius: 16px;
+  padding: 32px 28px;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+
+.auth-card h1 { margin: 0 0 6px; font-size: 24px; font-weight: 700; }
+.subtitle { margin: 0 0 24px; font-size: 14px; color: #64748b; }
+
+.field { margin-bottom: 16px; }
+.field label { display: block; margin-bottom: 6px; font-size: 13px; font-weight: 600; color: #334155; }
+
+.field input {
+  width: 100%;
+  padding: 10px 12px;
+  font-size: 14px;
+  font-family: inherit;
+  color: #0f172a;
+  background: #fff;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  outline: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.field input:focus { border-color: #6366f1; box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2); }
+.field.invalid input { border-color: #dc2626; }
+.field.invalid input:focus { box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.15); }
+
+.pw-wrap { position: relative; }
+.pw-wrap input { padding-right: 60px; }
+.toggle-pw {
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  padding: 6px 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #6366f1;
+  cursor: pointer;
+  border-radius: 6px;
+}
+.toggle-pw:hover { background: #eef2ff; }
+
+.field-hint { display: block; margin-top: 4px; font-size: 12px; color: #64748b; }
+.field-error { display: block; min-height: 0; margin-top: 4px; font-size: 12px; color: #dc2626; }
+
+.form-message { display: none; margin-bottom: 14px; padding: 10px 12px; font-size: 13px; border-radius: 10px; }
+.form-message.error   { display: block; background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
+.form-message.success { display: block; background: #f0fdf4; color: #15803d; border: 1px solid #bbf7d0; }
+
+.submit-btn {
+  width: 100%;
+  padding: 11px;
+  font-size: 15px;
+  font-weight: 600;
+  font-family: inherit;
+  color: #fff;
+  background: linear-gradient(135deg, #6366f1, #4f46e5);
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: transform 0.1s, box-shadow 0.15s, opacity 0.15s;
+}
+.submit-btn:hover:not(:disabled) { box-shadow: 0 6px 16px rgba(79, 70, 229, 0.35); transform: translateY(-1px); }
+.submit-btn:disabled { opacity: 0.7; cursor: not-allowed; }
+
+.switch-link { margin: 20px 0 0; text-align: center; font-size: 13px; color: #64748b; }
+.switch-link a { color: #4f46e5; font-weight: 600; text-decoration: none; }
+.switch-link a:hover { text-decoration: underline; }
+
+/* Reusable logout button for the editor / navbar (Members 3 & 5) */
+.logout-btn {
+  padding: 6px 12px;
+  font-size: 13px;
+  font-weight: 600;
+  font-family: inherit;
+  color: #b91c1c;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.logout-btn:hover { background: #fee2e2; }

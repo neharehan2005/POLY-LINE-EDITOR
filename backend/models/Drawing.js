@@ -33,7 +33,8 @@ const drawingSchema = new mongoose.Schema(
     thickness: { type: Number, default: 2, min: 1, max: 10 },
     pointColor: { type: String, default: "#000000", match: [hexColor, "Invalid point color"] },
     pointRadius: { type: Number, default: 4, min: 2, max: 12 },
-  },
+  
+   shareId: { type: String, unique: true, sparse: true },},
   { timestamps: true } // adds createdAt and updatedAt
 );
 

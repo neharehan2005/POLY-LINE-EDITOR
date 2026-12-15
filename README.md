@@ -7,6 +7,7 @@ An interactive, canvas-based web application for creating, editing, and managing
 ## 🌟 Key Features
 
 ### Drawing and Editing
+
 - **Draw Mode:** Click on the canvas to add points and create polylines.
 - **Move Mode:** Select and drag existing points to reposition them.
 - **Delete Mode:** Remove individual points from polylines.
@@ -15,23 +16,24 @@ An interactive, canvas-based web application for creating, editing, and managing
 - **Refresh Canvas:** Redraw polylines while maintaining their styles.
 
 ### Styling and Export
+
 - **Line Styling:** Customize line color and width.
 - **Point Styling:** Customize point color and radius.
 - **PNG Export:** Download the current canvas as a PNG image.
 
 ### Keyboard Shortcuts
 
-| Shortcut | Action |
-|---|---|
-| `Ctrl + Z` | Undo |
-| `Ctrl + Y` | Redo |
-| `Ctrl + S` | Export as PNG |
-| `Ctrl + Delete` | Clear canvas |
-| `B` | Switch to Draw mode |
-| `M` | Switch to Move mode |
-| `D` | Switch to Delete mode |
-| `R` | Refresh canvas |
-| `Q` | Quit |
+| Shortcut        | Action                |
+| --------------- | --------------------- |
+| `Ctrl + Z`      | Undo                  |
+| `Ctrl + Y`      | Redo                  |
+| `Ctrl + S`      | Export as PNG         |
+| `Ctrl + Delete` | Clear canvas          |
+| `B`             | Switch to Draw mode   |
+| `M`             | Switch to Move mode   |
+| `D`             | Switch to Delete mode |
+| `R`             | Refresh canvas        |
+| `Q`             | Quit                  |
 
 ---
 
@@ -77,6 +79,7 @@ project-root/
 ├── doc/                # Project documentation (Markdown and PDF)
 ├── assets/             # Images, screenshots, and diagrams
 └── README.md           # Project overview and setup instructions
+
 ```
 
 ---
@@ -84,20 +87,18 @@ project-root/
 ## 🚀 Frontend Setup
 
 ### Prerequisites
+
 A modern web browser such as Google Chrome, Microsoft Edge, or Firefox.
 
 ### Installation
 
 1. Clone the repository:
-
    ```bash
    git clone https://github.com/Sana-212/hci-lab-polyline-editor.git
+
    ```
-
 2. Open the project folder.
-
 3. Navigate to the `code` directory.
-
 4. Open `index.html` in your preferred browser.
 
 ### Usage
@@ -136,21 +137,19 @@ Install the following before running the backend:
 ### Installation
 
 1. Clone the repository if you have not already:
-
    ```bash
    git clone https://github.com/Sana-212/hci-lab-polyline-editor.git
+
    ```
-
 2. Navigate to the backend directory:
-
    ```bash
    cd hci-lab-polyline-editor/backend
+
    ```
-
 3. Install the dependencies:
-
    ```bash
    npm install
+
    ```
 
 ### Environment Configuration
@@ -163,6 +162,7 @@ Add the following environment variables:
 MONGO_URI=your_mongodb_connection_string
 JWT_SECRET=your_secure_secret_key
 PORT=5000
+
 ```
 
 Replace the placeholder values with your own MongoDB connection string and a securely generated JWT secret.
@@ -175,12 +175,14 @@ Start the development server:
 
 ```bash
 npm run dev
+
 ```
 
 To start the server without Nodemon:
 
 ```bash
 npm start
+
 ```
 
 When the server starts successfully, the terminal should display:
@@ -188,6 +190,7 @@ When the server starts successfully, the terminal should display:
 ```text
 MongoDB connected successfully
 Server running on port 5000
+
 ```
 
 The backend test route can be accessed at:
@@ -200,10 +203,10 @@ The backend test route can be accessed at:
 
 The backend currently provides the following authentication endpoints:
 
-| HTTP Method | Endpoint | Description |
-|---|---|---|
-| POST | `/api/auth/signup` | Register a new user |
-| POST | `/api/auth/login` | Authenticate an existing user |
+| HTTP Method | Endpoint           | Description                   |
+| ----------- | ------------------ | ----------------------------- |
+| POST        | `/api/auth/signup` | Register a new user           |
+| POST        | `/api/auth/login`  | Authenticate an existing user |
 
 ### Authentication and Security
 
@@ -216,7 +219,74 @@ The backend currently provides the following authentication endpoints:
 
 ```text
 Authorization: Bearer <your_jwt_token>
+
 ```
+
+---
+
+## 🔗 Public Share Link
+
+The application includes a public sharing feature that allows users to share their drawings through a unique link.
+
+- Generates a unique share link for a drawing.
+- Allows others to view shared drawings through the public link.
+- Provides a convenient way to share created polylines.
+
+---
+
+## 📥 SVG Export
+
+The application supports SVG export in addition to the existing PNG export functionality.
+
+- Exports drawings in SVG format.
+- Provides scalable vector graphics.
+- Allows exported drawings to be viewed in SVG-compatible applications.
+
+---
+
+## ⚠️ Error Handling
+
+Error handling has been implemented to improve application reliability and user experience.
+
+- Handles invalid user inputs and unsuccessful requests.
+- Provides appropriate error responses for API operations.
+- Handles authentication-related errors.
+- Handles database connection errors.
+- Provides feedback when an operation fails.
+
+---
+
+## 🧪 Testing and Quality Assurance
+
+Integration and application testing were performed to verify the functionality of the application.
+
+### Testing Activities
+
+- Tested frontend and backend integration.
+- Checked API communication and responses.
+- Tested authentication functionality.
+- Verified public sharing functionality.
+- Checked PNG and SVG export functionality.
+- Tested error handling for unsuccessful operations.
+- Verified application functionality after deployment.
+
+---
+
+## 🌐 Deployment
+
+The Polyline Editor has been deployed and is accessible online.
+
+### Live Application
+
+**Live Website:** [Open Polyline Editor](https://poly-line-editor-production-1c6a1d61.up.railway.app)
+
+### Deployment Details
+
+- **Hosting Platform:** Railway
+- **Database:** MongoDB Atlas
+- **Deployment Type:** Live Web Application
+
+The deployed application can be accessed through the live website link above.
 
 ---
 
@@ -230,9 +300,23 @@ Authorization: Bearer <your_jwt_token>
 
 ---
 
+## 👩‍💻 Member 6 Contributions
+
+### Testing, Deployment and Additional Features
+
+- Implemented the public share link functionality.
+- Worked on SVG export functionality.
+- Worked on application error handling.
+- Worked on application deployment using Railway.
+- Verified the deployed application.
+- Updated project documentation and README.
+
+---
+
 ## 👨‍💻 Technologies Used
 
 ### Frontend
+
 - HTML5
 - CSS3
 - Vanilla JavaScript (ES6+)
@@ -240,6 +324,7 @@ Authorization: Bearer <your_jwt_token>
 - CSS Flexbox
 
 ### Backend
+
 - Node.js
 - Express.js
 - MongoDB Atlas

@@ -300,19 +300,6 @@ The deployed application can be accessed through the live website link above.
 
 ---
 
-## 👩‍💻 Member 6 Contributions
-
-### Testing, Deployment and Additional Features
-
-- Implemented the public share link functionality.
-- Worked on SVG export functionality.
-- Worked on application error handling.
-- Worked on application deployment using Railway.
-- Verified the deployed application.
-- Updated project documentation and README.
-
----
-
 ## 👨‍💻 Technologies Used
 
 ### Frontend
